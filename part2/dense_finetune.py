@@ -96,7 +96,7 @@ def loss_rows(log_history):
     return rows
 
 
-def save_loss_chart(rows, out_dir):
+def save_loss_chart(rows, out_dir, ylabel="MultipleNegativesRankingLoss"):
     """Write loss_history.csv and loss_chart.png (train loss per step, val loss per epoch)."""
     import matplotlib
     matplotlib.use("Agg")
@@ -116,7 +116,7 @@ def save_loss_chart(rows, out_dir):
     if va:
         ax.plot(*zip(*va), "o-", label="Validation loss", color="#D85A30")
     ax.set_xlabel("Training step")
-    ax.set_ylabel("MultipleNegativesRankingLoss")
+    ax.set_ylabel(ylabel)
     ax.legend()
     ax.grid(alpha=0.3)
     fig.tight_layout()
