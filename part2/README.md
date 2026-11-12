@@ -15,7 +15,7 @@ python -m unittest discover -s part2/tests -t .        # 30 tests
 On the CS servers, keep Hugging Face downloads on netstore:
 `export HF_HOME=/mnt/netstore1_home/<user>/hf_cache` and `export HF_HUB_CACHE=$HF_HOME/hub`.
 
-Data (not in git) goes in `data/`: `JSON Files/`, `Train.json`, `Study.json`, `Test.json`, `qrels/`, and Part 1's BM25 Study runs in `part1_runs/`.
+Data (not in git) goes in `data/`: `JSON Files/`, `Train.json`, `Study.json`, `Test.json`, `qrels/`, and Part 1's BM25 Study runs in `part1_runs/` (`TheSearchParty_{paper,paragraph}_bm25_study.tsv`, made by the Part 1 pipeline in `apps/evaluation/`, see its README).
 
 ## Pipeline
 
@@ -29,8 +29,8 @@ Data (not in git) goes in `data/`: `JSON Files/`, `Train.json`, `Study.json`, `T
 | 4c. Sparse, fine-tuned | `python -m part2.sparse_retrieve --model data/part2_models/sparse_ft --split study --run_tag sparseFinetuned` (then `--split test`) | `*_sparseFinetuned_*.tsv` | several hours, cached after |
 | 5. Evaluate on Study | `python -m part2.evaluate_part2` | `data/part2_eval/results_*.md/.json`, `per_query_*.csv` | seconds, CPU |
 | 6. MRR by difficulty | `python -m part2.difficulty_chart` | `data/part2_eval/mrr_by_difficulty_*.png/.csv` | seconds, CPU |
-| 7. Manual Test grades | `python -m part2.annotate` | `data/part2_annotation/marcelsSearchParty_qrel_part2_test.tsv` | by hand |
-| 8. Build submission folder | `python -m part2.package_results` | `submission/Retrieval Results/` (checked) | seconds |
+| 7. Manual Test grades (fine-tuned SPLADE, the best Study model) | `python -m part2.annotate` | `data/part2_annotation/marcelsSearchParty_qrel_part2_test.tsv` | by hand |
+| 8. Build submission folder | `python -m part2.package_results` | `submission/Retrieval Results/` (checked); the `_sparse_` files are the fine-tuned SPLADE runs, renamed | seconds |
 
 Quick tests on a slice of the corpus: add `--limit 50000` to steps 1, 3 and 4, or `--max_train_queries 50 --epochs 1` to step 2.
 
@@ -46,7 +46,7 @@ Quick tests on a slice of the corpus: add `--limit 50000` to steps 1, 3 and 4, o
 | `evaluate_part2.py` | nDCG, nDCG@5, MRR, P@5, P@10 (any) + MRR, P@5 (full); paired t-test between every pair of models incl. Part 1 BM25 |
 | `difficulty_chart.py` | MRR per Easy / Medium / Hard per model |
 | `annotate.py` | Terminal tool to grade the best model's rank-1 Test paragraph (2 / 1 / 0); saves after every grade |
-| `package_results.py` | Copies the 8 required runs + qrel into `submission/Retrieval Results/` and checks names and format |
+| `package_results.py` | Copies the 8 required runs (dense = fine-tuned SciNCL, sparse = fine-tuned SPLADE) + qrel into `submission/Retrieval Results/` and checks names and format |
 
 ## Key settings and why
 

@@ -5,7 +5,8 @@ as specified. Evaluation scripts are automated; incorrect filenames or formats
 will result in a zero score for evaluation."
 
 Copies the 8 required run files (+ the manual qrel, if it exists) into
-submission/Retrieval Results/ and checks every file:
+submission/Retrieval Results/ and checks every file. The sparse files are the
+fine-tuned SPLADE runs (*_sparseFinetuned_*), renamed to the required names:
   - exact file name
   - 6 tab-separated columns: qid Q0 docid rank score run_id
   - every query of the set present (250 Study / 250 Test), at most 100 results each,
@@ -27,6 +28,26 @@ QREL = DATA_DIR / "part2_annotation" / f"{TEAM}_qrel_part2_test.tsv"
 OUT = Path("submission") / "Retrieval Results"
 REQUIRED = [f"{TEAM}_{level}_{model}_{split}.tsv"
             for split in ("study", "test") for level in ("paper", "paragraph") for model in ("dense", "sparse")]
+# Which run in data/part2_runs/ is submitted under each required name. The sparse
+# model we report is the fine-tuned SPLADE (best on Study), so its runs are copied
+# and the run_id column is renamed to the required name.
+SOURCE_TAG = {"dense": "dense", "sparse": "sparseFinetuned"}
+
+
+def source_name(name):
+    """'..._paper_sparse_study.tsv' -> '..._paper_sparseFinetuned_study.tsv'."""
+    team, level, model, split = name[:-4].split("_")
+    return f"{team}_{level}_{SOURCE_TAG[model]}_{split}.tsv"
+
+
+def copy_renamed(src, dst):
+    """Copy a run file, setting the run_id (6th column) to the destination file name."""
+    run_id = Path(dst).stem
+    with open(src, encoding="utf-8") as f, open(dst, "w", encoding="utf-8") as out:
+        for line in f:
+            cols = line.rstrip("\n").split("\t")
+            cols[-1] = run_id
+            out.write("\t".join(cols) + "\n")
 
 
 def check_run(path, expected_qids, top_k=100):
@@ -83,16 +104,16 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     ok = True
     for name in REQUIRED:
-        src = RUN_DIR / name
+        src = RUN_DIR / source_name(name)
         if not src.exists():
-            print(f"MISSING  {name}")
+            print(f"MISSING  {src.name} (submitted as {name})")
             ok = False
             continue
         problems = check_run(src, qids["study" if name.endswith("_study.tsv") else "test"])
         hard = [p for p in problems if not p.startswith("note:")]
         ok &= not hard
-        shutil.copy2(src, OUT / name)
-        print(f"{'OK     ' if not hard else 'PROBLEM'}  {name}" + "".join(f"\n         - {p}" for p in problems))
+        copy_renamed(src, OUT / name)
+        print(f"{'OK     ' if not hard else 'PROBLEM'}  {name}  (from {src.name})" + "".join(f"\n         - {p}" for p in problems))
     if QREL.exists():
         problems = check_qrel(QREL, qids["test"])
         shutil.copy2(QREL, OUT / QREL.name)

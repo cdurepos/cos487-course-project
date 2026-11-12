@@ -9,7 +9,7 @@ file by manually assigning relevance scores using this 3-point scale:
 You should provide a file named teamName_qrel_part2_test.tsv in standard TREC
 format with 4 columns: qid 0 paraid relevance"
 
-Our best Study model is SPLADE (sparse), so by default we grade its run.
+Our best Study model is the fine-tuned SPLADE, so by default we grade its run.
 
 Run from the repo root (on your Mac, no GPU needed):
     python -m part2.annotate                 # start or continue grading
@@ -102,8 +102,8 @@ def summary(grades, total):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--run", default=str(RUN_DIR / f"{TEAM}_paragraph_sparse_test.tsv"),
-                   help="run file of the best Study model (default: SPLADE)")
+    p.add_argument("--run", default=str(RUN_DIR / f"{TEAM}_paragraph_sparseFinetuned_test.tsv"),
+                   help="run file of the best Study model (default: fine-tuned SPLADE)")
     p.add_argument("--summary", action="store_true")
     p.add_argument("--no_color", action="store_true")
     args = p.parse_args()
