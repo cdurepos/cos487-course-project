@@ -50,7 +50,8 @@ OUTPUT FILES (all tab separated, "id <TAB> word word word")
                                           multi, likelihood)
     data/processed/build_info.txt         corpus statistics for the report
 
-Run:  python preprocess.py
+Run from repo root:
+python -m src.processing.preprocess
 """
 
 import glob

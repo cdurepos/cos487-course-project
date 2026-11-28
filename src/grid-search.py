@@ -9,8 +9,8 @@ Results are evaluated using nDCG, nDCG@5, MRR, Precision@5,
 and Precision@10, and saved as CSV files under data/metrics/grid-search/.
 
 Run from the repository root:
-    python apps/grid-search.py
-    python apps/grid-search.py --approach original,rewrite
+    python src/grid-search.py
+    python src/grid-search.py --approach original,rewrite
 """
 
 

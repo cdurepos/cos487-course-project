@@ -3,9 +3,9 @@ Creates stemmed inverted indexes for the corpus at both the paragraph and paper 
 Writes inverted indexes to data/indexes/
 
 Should be run as a module from directory root (i.e., cos487-course-project/) with the command:
-    python -m apps.baseline.index
+    python -m src.baseline.index
 Forced rebuild can be enabled with the --force flag:
-    python -m apps.baseline.index --force
+    python -m src.baseline.index --force
 
 Also contains functions to load the inverted index and retrieve information from it, such as term frequency and document length.
 """

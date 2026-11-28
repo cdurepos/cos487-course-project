@@ -2,7 +2,7 @@
 Run each generated approach on Study and Test and score Study.
 
 Usage:
-    python -m apps.evaluate
+    python -m src.evaluate
 """
 
 import json
