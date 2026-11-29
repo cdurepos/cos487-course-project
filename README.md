@@ -49,7 +49,7 @@ And follow the README instructions.
 If you already have access to the run files, place them in `data/runs/`.
 
 ### Quick Run
-To launch this application on Linux or MacOS, first set up the data (as outlined above). Then, run the following commands in a bash terminal from the repository root.
+To run generation, retrieval, and evaluation on Linux or MacOS, first set up the data (as outlined above). Then, run the following commands in a bash terminal from the repository root.
 
 To set up environment and install dependencies:
 
@@ -60,7 +60,11 @@ bash bin/install.sh
 To run retrieval and evaluation:
 
 ```bash
+# with default data directory (./data)
 bash bin/run.sh
+
+# with other data directory (e.g., ./path/to/data)
+bash bin/run.sh --data_dir ./path/to/data
 ```
 
 ### Manual Run

@@ -67,47 +67,76 @@ python --version >/dev/null 2>&1 || {
 }
 
 # Verify that dependencies have been installed.
-python -c "import ranx, yaml, torch, transformers" >/dev/null 2>&1 || {
+python -c "import ranx, yaml, torch, transformers, numpy, accelerate, sentencepiece" >/dev/null 2>&1 || {
     echo "Error: Dependencies are not installed."
     echo "Run: python -m pip install -r requirements.txt"
     exit 1
 }
 
-if [[ ! -d "data/qrels" ]]; then
-    echo "Error: No relevance judgments found at data/qrels/."
+# See if the user specified a data directory.
+DATA_DIR="$REPO_ROOT/data"
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --data_dir)
+            if [[ -z "${2:-}" || "$2" == --* ]]; then
+                echo "Error: --data_dir requires a directory path."
+                exit 1
+            fi
+            DATA_DIR="$2"
+            shift 2
+            ;;
+        *)
+            echo "Unknown argument: $1"
+            exit 1
+            ;;
+    esac
+done
+
+DATA_DIR_INPUT="$DATA_DIR"
+DATA_DIR="$(cd "$DATA_DIR" 2>/dev/null && pwd)" || {
+    echo "Error: Data directory does not exist: $DATA_DIR_INPUT"
+    exit 1
+}
+export DATA_DIR
+echo "Using data directory: $DATA_DIR"
+
+# Verify that the necessary data files exist.
+if [[ ! -d "$DATA_DIR/qrels" ]]; then
+    echo "Error: No relevance judgments found at $DATA_DIR/qrels/."
     echo "Download the course data files first (see the README)."
     exit 1
-elif [[ ! -d "data/JSON Files" ]]; then
-    echo "Error: No data corpus found at data/JSON Files/."
+elif [[ ! -d "$DATA_DIR/JSON Files" ]]; then
+    echo "Error: No data corpus found at $DATA_DIR/JSON Files/."
     echo "Download the course data files first (see the README)."
     exit 1
-elif [[ ! -f "data/Study.json" ]]; then
-    echo "Error: No Study queries found at data/Study.json."
+elif [[ ! -f "$DATA_DIR/queries/Study.json" ]]; then
+    echo "Error: No Study queries found at $DATA_DIR/queries/Study.json."
     echo "Download the course data files first (see the README)."
     exit 1
-elif [[ ! -f "data/Train.json" ]]; then
-    echo "Error: No Train queries found at data/Train.json."
+elif [[ ! -f "$DATA_DIR/queries/Train.json" ]]; then
+    echo "Error: No Train queries found at $DATA_DIR/queries/Train.json."
     echo "Download the course data files first (see the README)."
     exit 1
-elif [[ ! -f "data/Test.json" ]]; then
-    echo "Error: No Test queries found at data/Test.json."
+elif [[ ! -f "$DATA_DIR/queries/Test.json" ]]; then
+    echo "Error: No Test queries found at $DATA_DIR/queries/Test.json."
     echo "Download the course data files first (see the README)."
     exit 1
 fi
 
+# Run the pipeline
 echo "Repository: $REPO_ROOT"
 echo
 
 echo "Preprocessing the corpus..."
-python -m apps.processing.preprocess
+python -m src.processing.preprocess
 
 echo "Creating the BM25 indexes..."
-python -m apps.baseline.index
+python -m src.baseline.index
 
 echo "Generating queries..."
-python -m apps.generate
+python -m src.generate
 
 echo "Performing retrieval and evaluation..."
-python -m apps.evaluate
+python -m src.evaluate
 
 echo "Generation, retrieval, and evaluation completed successfully!"

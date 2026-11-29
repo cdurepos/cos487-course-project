@@ -1,11 +1,14 @@
 """File paths and intent prompts used by more than one module."""
 
 from pathlib import Path
+import os
 
 # change this according to where `data/` should be stored
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-DATA_DIR = ROOT_DIR / "data"
+DATA_DIR = Path(
+    os.environ.get("DATA_DIR", ROOT_DIR / "data")
+).resolve()
 
 CORPUS_DIR = DATA_DIR / "JSON Files"
 QRELS_DIR = DATA_DIR / "qrels"
