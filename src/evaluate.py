@@ -1,6 +1,10 @@
 """
 Run each generated approach on Study and Test and score Study.
 
+Study scores include the Part 1 BM25 runs
+data/runs/TheSearchParty_{level}_bm25_study.tsv. Those runs are scored
+and included in the significance tests. They are not retrieved again.
+
 Usage:
     python -m src.evaluate
 """
@@ -28,7 +32,9 @@ def evaluate_level(level, queries, generated):
     for method, record in generated.items():
         runs[method] = record["run"]
         paths[method] = record["path"]
-        retrieval[method] = record["retrieval_ms"]
+        # The Part 1 BM25 run is loaded from disk and has no new timings.
+        if "retrieval_ms" in record:
+            retrieval[method] = record["retrieval_ms"]
 
     # Retrieval time for every method. The mean leaves out the lowest query id, which loads the index.
     prefix = f"study_{level}"
@@ -169,6 +175,19 @@ def main():
                     "path": str(file.relative_to(ROOT_DIR)),
                     "retrieval_ms": latency,
                 }
+
+    # The Part 1 BM25 Study run is scored with the new runs. It is not retrieved again.
+    for level in LEVELS:
+        path = RUN_DIR / f"TheSearchParty_{level}_bm25_study.tsv"
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        study[level] = {
+            "bm25": {
+                "run": Run.from_file(str(path), kind="trec", name="bm25"),
+                "path": str(path.relative_to(ROOT_DIR)),
+            },
+            **study[level],
+        }
 
     # Metrics, significance, and query times are written for Study only.
     for level in LEVELS:

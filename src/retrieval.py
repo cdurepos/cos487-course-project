@@ -16,10 +16,10 @@ from src.baseline.index import load_index
 from src.utils import CONFIG_PATH, INDEX_MAP
 
 def load_config():
-    """Return the saved BM25 parameters.
+    """Return the shared BM25 parameters.
 
-    A missing config.yaml is an empty config. Callers then use the built-in
-    k1 and b defaults until grid search writes the file.
+    A missing config file is an empty config. Callers then use the built-in
+    k1 and b defaults.
     """
     if not CONFIG_PATH.is_file():
         return {}
@@ -28,32 +28,29 @@ def load_config():
 CONFIG = load_config()
 INDEXES = {}
 
-def load_param(level, approach=None, k_1=None, b=None):
-    """k1 and b for one approach and level.
+def load_param(level, k_1=None, b=None):
+    """k1 and b for one index level.
 
-    Config is keyed by approach, then paper or paragraph. Passed-in k_1 and b
-    replace those values. No approach uses original. A missing approach falls
-    back to that level's default, then the shared default.
+    Every query approach uses this same pair. Passed-in k_1 and b replace the
+    config values. The current indexes are stemmed.
     """
-    chosen = (CONFIG.get(approach or "original") or {}).get(level) or {}
+    level_params = CONFIG.get(level) or {}
+    chosen = level_params.get("stemmed")
     if not isinstance(chosen, dict):
         chosen = {}
-    defaults = CONFIG.get("default") or {}
-    level_default = defaults.get(level)
-    if not isinstance(level_default, dict):
-        level_default = {}
+    default = CONFIG.get("default") or {}
     if k_1 is None:
-        k_1 = chosen.get("k_1", level_default.get("k_1", defaults.get("k_1", 1.2)))
+        k_1 = chosen.get("k_1", default.get("k_1", 1.2))
     if b is None:
-        b = chosen.get("b", level_default.get("b", defaults.get("b", 0.75)))
+        b = chosen.get("b", default.get("b", 0.75))
     return float(k_1), float(b)
 
 
 def retrieve(query, approach=None, level="paragraph", k=100, original=None, k_1=None, b=None):
     """Return the top-k (doc id, score) pairs for one research question.
 
-    k_1 and b override the parameters in config.yaml. Leave them unset to use
-    the saved values for this level and approach.
+    k_1 and b override the shared parameters in the baseline config. Leave
+    them unset to use the saved values for this level.
     """
     fallback = original if original is not None else query
     text = query
@@ -87,7 +84,7 @@ def retrieve(query, approach=None, level="paragraph", k=100, original=None, k_1=
         if not parsed or not parsed[0][1]:
             parsed = [(1.0, fallback)]
 
-    k_1, b = load_param(level, approach, k_1, b)
+    k_1, b = load_param(level, k_1, b)
 
     # load index & cache
     path = INDEX_MAP[level]

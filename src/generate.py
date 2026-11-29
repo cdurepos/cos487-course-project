@@ -1,7 +1,7 @@
-"""Generate each prompt once for Train, Study, and Test and save the replies.
+"""Generate each prompt once for Study and Test query sets and save the replies.
 
 Usage:
-    python -m apps.generate
+    python -m src.generate
 """
 
 import json
@@ -15,7 +15,6 @@ from src.utils import GENERATED_DIR, GENERATION_DIR, PROMPT_MAP, QUERY_DIR, ROOT
 
 SEED = 42
 SETS = (
-    "train",
     "study", 
     "test"
 )

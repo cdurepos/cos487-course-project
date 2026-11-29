@@ -9,14 +9,13 @@ Members:
 - Ella Hawkins
 
 ## Repository Structure
-Each part of the project has its own folder under `apps/`.
 
 ```text
-data/                  Corpus, queries, qrels, indexes, generated replies, metrics, and runs
+src/                   Corpus, queries, qrels, indexes, generated replies, metrics, and runs
 bin/                   Install and run scripts
-apps/
+src/
 ├── processing/        Corpus preprocessing for BM25
-├── baseline/          BM25 indexing and search
+├── baseline/          BM25 indexing and search code from part1
 ├── generate.py        Generate and save one reply per query
 ├── retrieval.py       BM25 search of the original query or a saved reply
 ├── evaluate.py        Run retrieval and score the results
@@ -36,6 +35,18 @@ data/
     ├── Study.json
     └── Test.json
 ```
+
+This part of the project (Part 3) reuses runs from Part 1's best performing BM25 system, in evaluation:
+```bash
+TheSearchParty_paper_bm25_study.tsv
+TheSearchParty_paragraph_bm25_study.tsv
+```
+ To reproduce these runs, 
+```bash
+git checkout part1
+```
+And follow the README instructions. 
+If you already have access to the run files, place them in `data/runs/`.
 
 ### Quick Run
 To launch this application on Linux or MacOS, first set up the data (as outlined above). Then, run the following commands in a bash terminal from the repository root.
@@ -73,13 +84,16 @@ python -m src.baseline.index
 
 Preprocessing writes the cleaned corpus. Indexing builds the stemmed paragraph and paper indexes under `data/indexes/`.
 
-`python src/grid-search.py` fits `k1` and `b` on the Train queries and writes the scores under `data/metrics/grid-search/`.
-Best scoring parameters are saved to `src/config.yaml` for use in retrieval & evaluation.
+`src/baseline/config.yaml` contains the parameters utilized in Part 1 of this project for the best-performing BM25 system. To reproduce these values:
+```bash
+python src/baseline/grid-search.py
+```
+This step is optional.
 
 ```bash
 python -m src.evaluate
 ```
-Searches the original query and the saved replies with BM25 on Study and Test. Study retrieval metrics are written under `data/metrics/`.
+Searches the saved replies with BM25 on Study and Test. Study retrieval metrics are written under `data/metrics/` and runs are written to `data/runs/`.
 
 ## Course Required Documentation
 
@@ -95,5 +109,5 @@ Searches the original query and the saved replies with BM25 on Study and Test. S
 #### Ella Hawkins
 
 - BM25 indexing and retrieval: `src/baseline/index.py`, `src/baseline/bm25.py`
-- Grid search: `src/grid-search.py`
+- Grid search: `src/baseline/grid-search.py`
 - Bash scripts: `bin/install.sh`, `bin/run.sh`

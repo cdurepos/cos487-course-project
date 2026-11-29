@@ -20,8 +20,8 @@ INDEX_MAP = {
     "paper": INDEX_DIR / "paper_index_stemmed.json",
 }
 
-# shared config path output by grid-search.py
-CONFIG_PATH = Path(__file__).resolve().parent / "config.yaml"
+# One BM25 configuration for every query approach.
+CONFIG_PATH = Path(__file__).resolve().parent / "baseline" / "config.yaml"
 
 
 REWRITE = """
