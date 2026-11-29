@@ -3,7 +3,7 @@
 from pathlib import Path
 
 # change this according to where `data/` should be stored
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent / "netstore1" / "dev" / "cos487-course-project"
+ROOT_DIR = Path(__file__).resolve().parent.parent
 
 DATA_DIR = ROOT_DIR / "data"
 
