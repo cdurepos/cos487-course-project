@@ -1,9 +1,9 @@
 """
 Run each generated approach on Study and Test and score Study.
 
-Study scores include the Part 1 BM25 runs
-data/runs/TheSearchParty_{level}_bm25_study.tsv. Those runs are scored
-and included in the significance tests. They are not retrieved again.
+Study scores include the Part 1 BM25 runs and the Part 2 Qwen runs.
+Those runs are scored and included in the significance tests. They are
+not retrieved again.
 
 Usage:
     python -m src.evaluate
@@ -21,6 +21,17 @@ from src.utils import DATA_DIR, GENERATED_DIR, METRICS_DIR, PROMPT_MAP, QRELS_DI
 
 RUN_DIR = DATA_DIR / "runs"
 LEVELS = ("paper", "paragraph")
+# Part 1 and Part 2 Study runs. Scored as-is; this script does not retrieve them.
+SAVED_STUDY_RUNS = {
+    "bm25": {
+        "paper": "TheSearchParty_paper_bm25_study.tsv",
+        "paragraph": "TheSearchParty_paragraph_bm25_study.tsv",
+    },
+    "qwen": {
+        "paper": "TheSearchParty_paper_qwen_finetuned_from_paragraphs_study.tsv",
+        "paragraph": "TheSearchParty_paragraph_qwen_finetuned_study.tsv",
+    },
+}
 K = 100
 # Full metric set at relevance >= 1. The strict pass keeps MRR and P@5 at relevance >= 2.
 METRICS = ["ndcg", "ndcg@5", "mrr", "precision@5", "precision@10"]
@@ -32,7 +43,7 @@ def evaluate_level(level, queries, generated):
     for method, record in generated.items():
         runs[method] = record["run"]
         paths[method] = record["path"]
-        # The Part 1 BM25 run is loaded from disk and has no new timings.
+        # Saved Part 1 and Part 2 runs are loaded from disk and have no new timings.
         if "retrieval_ms" in record:
             retrieval[method] = record["retrieval_ms"]
 
@@ -176,18 +187,18 @@ def main():
                     "retrieval_ms": latency,
                 }
 
-    # The Part 1 BM25 Study run is scored with the new runs. It is not retrieved again.
+    # Part 1 BM25 and Part 2 Qwen Study runs are scored with the new runs.
     for level in LEVELS:
-        path = RUN_DIR / f"TheSearchParty_{level}_bm25_study.tsv"
-        if not path.is_file():
-            raise FileNotFoundError(path)
-        study[level] = {
-            "bm25": {
-                "run": Run.from_file(str(path), kind="trec", name="bm25"),
+        saved = {}
+        for name, files in SAVED_STUDY_RUNS.items():
+            path = RUN_DIR / files[level]
+            if not path.is_file():
+                raise FileNotFoundError(path)
+            saved[name] = {
+                "run": Run.from_file(str(path), kind="trec", name=name),
                 "path": str(path.relative_to(ROOT_DIR)),
-            },
-            **study[level],
-        }
+            }
+        study[level] = {**saved, **study[level]}
 
     # Metrics, significance, and query times are written for Study only.
     for level in LEVELS:

@@ -36,16 +36,28 @@ data/
     └── Test.json
 ```
 
-This part of the project (Part 3) reuses runs from Part 1's best performing BM25 system, in evaluation:
+This part of the project (Part 3) reuses runs from Part 1's best performing BM25 system and Part 2's best performing dense model, in evaluation:
 ```bash
 TheSearchParty_paper_bm25_study.tsv
 TheSearchParty_paragraph_bm25_study.tsv
+TheSearchParty_paper_qwen_finetuned_from_paragraphs_study.tsv
+TheSearchParty_paragraph_qwen_finetuned_study.tsv
 ```
- To reproduce these runs, 
+
+ To reproduce the BM25 runs, 
 ```bash
 git checkout part1
 ```
+
 And follow the README instructions. 
+
+Similarly, to reproduce the dense model runs,
+```bash
+git checkout part2
+```
+
+And follow the README instructions.
+
 If you already have access to the run files, place them in `data/runs/`.
 
 ### Quick Run
@@ -93,7 +105,7 @@ This step is optional.
 ```bash
 python -m src.evaluate
 ```
-Searches the saved replies with BM25 on Study and Test. Study retrieval metrics are written under `data/metrics/` and runs are written to `data/runs/`.
+Searches the saved replies with BM25 on Study and Test. Study scores include the Part 1 BM25 runs and the Part 2 Qwen runs, and those runs are part of the significance tests. Study retrieval metrics are written under `data/metrics/` and runs are written to `data/runs/`.
 
 ## Course Required Documentation
 
