@@ -236,5 +236,5 @@ echo
 echo "To activate it later:"
 echo "    conda activate $ENV_NAME"
 echo
-echo "To fine-tune the models, create the indexes, and perform retrieval:"
+echo "To run generation, retrieval, and evaluation:"
 echo "    bash bin/run.sh"
