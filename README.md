@@ -1,5 +1,11 @@
 # COS487 Information Retrieval - Course Project
-This is a repository intended to host the soon-to-be developed code for the course project assigned in COS487 Information Retrieval at the University of Southern Maine.
+Code for the course project in COS487 Information Retrieval at the University of Southern Maine:
+searching a collection of 34,308 arXiv papers (2,275,574 paragraphs) at the paper and paragraph level.
+
+- **Part 1** (team Search Party): preprocessing, TF-IDF and BM25 retrieval, evaluation, and a search
+  interface, in `apps/`. BM25 is the baseline for Part 2.
+- **Part 2** (marcelsSearchParty, Grace Kalonji): dense (SciNCL) and sparse neural (SPLADE) retrieval,
+  fine-tuned on the Train queries, in `part2/`. See [Part 2: Neural Retrieval](#part-2-neural-retrieval).
 
 ## Team Details
 Name: Search Party
@@ -16,6 +22,7 @@ Each part of the project has its own folder under `apps/`.
 ```text
 data/                  Project data (corpus, processed tokens, indexes)
 bin/                   Install and run scripts
+part2/                 Part 2 neural retrieval (dense and sparse), see part2/README.md
 apps/
 ├── processing/        Scripts for pre-processing data
 ├── retrieval/         Retrieval systems and index script
@@ -99,6 +106,28 @@ npm run dev
 python -m apps.evaluation.evaluate
 ```
 
+## Part 2: Neural Retrieval
+Part 2 lives in `part2/`; `part2/README.md` lists every command in order with its outputs, run times
+and settings. In short, from the repository root:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+# GPU servers (NVIDIA driver = CUDA 12.6): install this exact torch build first
+python -m pip install "torch==2.7.1" --index-url https://download.pytorch.org/whl/cu126
+python -m pip install -r part2/requirements.txt
+python -m unittest discover -s part2/tests -t .
+
+python -m part2.dense_finetune                       # fine-tune SciNCL on Train
+python -m part2.dense_retrieve --model data/part2_models/dense_ft --split study   # and --split test
+python -m part2.sparse_finetune                      # fine-tune SPLADE on Train
+python -m part2.sparse_retrieve --model data/part2_models/sparse_ft --split study --run_tag sparseFinetuned   # and --split test
+python -m part2.evaluate_part2                       # metrics + significance vs Part 1 BM25
+python -m part2.package_results                      # builds submission/Retrieval Results/
+```
+
+Part 2 needs Part 1's BM25 Study runs in `data/part1_runs/` (made by `bash bin/run.sh --eval`) and a
+CUDA GPU for encoding the corpus (about 3.5 hours on an RTX A5000 for SciNCL).
+
 ## Course Required Documentation
 
 ### Team Member Contributions
@@ -120,6 +149,7 @@ python -m apps.evaluation.evaluate
 
 - TF-IDF System
 - Frontend Design
+- Part 2 (individual): all code in `part2/` (data loading, SciNCL and SPLADE retrieval, fine-tuning, evaluation, Test annotation, packaging)
 
 #### Jack Bergin
 
