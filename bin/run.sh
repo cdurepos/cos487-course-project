@@ -8,6 +8,7 @@ set -m
 # Usage:
 #   bash bin/run.sh --prod            Start the search interface
 #   bash bin/run.sh --eval            Run the retrieval evaluation pipeline
+#   bash bin/run.sh --llm             Run the Part 3 LLM retrieval pipeline (GPU server)
 #
 # --prod starts the FastAPI backend on port 8000 and the Vite/React frontend on
 # port 5173. The frontend proxies /search to the backend.
@@ -38,12 +39,17 @@ cd "$REPO_ROOT"
 
 usage() {
     cat <<'EOF'
-Usage: bash bin/run.sh (--prod | --eval) [extra arguments]
+Usage: bash bin/run.sh (--prod | --eval | --llm) [extra arguments]
 
   --prod        Start the production app: FastAPI backend and Vite frontend.
   --eval        Run the evaluation pipeline from apps/evaluation/config.yaml.
                 Extra arguments are forwarded to apps.evaluation.evaluate,
                 such as the path to an alternate config file.
+  --llm         Run the Part 3 LLM retrieval pipeline (apps/llm/pipeline.py)
+                with the active Python environment (the GPU server's venv).
+                Extra arguments are stage names or --dry-run, for example:
+                  bash bin/run.sh --llm candidates rerank
+                See apps/llm/README.md for the stage list.
   -h, --help    Show this message.
 EOF
 }
@@ -58,6 +64,18 @@ fi
 
 MODE="$1"
 shift
+
+# Part 3 runs on the GPU server in a virtual environment (see apps/llm/README.md), not in the
+# Conda environment that --prod and --eval use, so it is handled before the Conda checks.
+if [[ "$MODE" == "--llm" ]]; then
+    PYTHON="${PYTHON:-python3}"
+    "$PYTHON" -c "import torch, transformers, sentence_transformers, ranx" >/dev/null 2>&1 || {
+        echo "Error: Part 3 dependencies are not installed."
+        echo "Run: python -m pip install -r apps/llm/requirements.txt (see apps/llm/README.md)"
+        exit 1
+    }
+    exec "$PYTHON" -m apps.llm.pipeline "$@"
+fi
 
 case "$MODE" in
     --prod|--eval)

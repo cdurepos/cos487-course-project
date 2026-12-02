@@ -1,0 +1,18 @@
+# Part 3 (apps/llm): LLM-based retrieval. Same stack as Part 2 (part2/requirements.txt).
+# Qwen3 models need transformers >= 4.51.0; 4.51.3 is the Part 2 version.
+#
+# torch: on the CS GPU servers (NVIDIA driver = CUDA 12.6) install the CUDA 12.6 build FIRST:
+#   python -m pip install "torch==2.7.1" --index-url https://download.pytorch.org/whl/cu126
+# A plain "pip install torch" pulls a build for a newer CUDA and silently falls back to the CPU.
+torch==2.7.1
+transformers==4.51.3
+sentence-transformers==5.1.2
+huggingface-hub==0.36.2
+accelerate==1.2.1
+# The versions below must be copied from `pip freeze` on the server once the environment works,
+# so every library is pinned (Part 2 feedback). Until then they are left open.
+numpy
+scipy
+ranx
+matplotlib
+tqdm
