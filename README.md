@@ -117,13 +117,25 @@ Searches the saved replies with BM25 on Study and Test. Study scores include the
 
 #### Clayton Durepos
 
+##### Repo
 - Evaluation pipeline: `src/evaluate.py`
 - Retrieval wrapper: `src/retrieval.py`
 - Generation:  `src/generate.py`
 - Repo utils: `src/utils.py`
 
+##### Paper
+- Introduction
+- Methodology
+- Results
+
 #### Ella Hawkins
 
+##### Repo
 - BM25 indexing and retrieval: `src/baseline/index.py`, `src/baseline/bm25.py`
 - Grid search: `src/baseline/grid-search.py`
 - Bash scripts: `bin/install.sh`, `bin/run.sh`
+
+##### Paper
+- Abstract
+- Analysis
+- Conclusion
